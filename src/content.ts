@@ -65,11 +65,11 @@ export const profile = {
 
 export const experience = [
   {
-    organization: "General Motors",
+    organization: "GM Cruise",
     shortName: "GM",
     role: "Advanced Systems Development Intern",
     dates: "May – Aug 2026",
-    category: "Industry · ADAS",
+    category: "Industry · AV systems integration",
     summary:
       "I worked on tools for checking and visualizing vehicle sensor systems.",
     highlight:

@@ -435,7 +435,7 @@ function Experience() {
           Experience<span>.</span>
         </h1>
         <p>
-          I’ve worked on vehicle sensor systems at General Motors and wearable
+          I’ve worked on vehicle sensor systems at GM Cruise and wearable
           robotics in CMU’s MetaMobility Lab.
         </p>
       </section>
