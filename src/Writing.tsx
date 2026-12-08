@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import { asset } from "./content";
 import { physicalAiArticle as article } from "./physicalAiArticle";
 
-const articleCover = asset("images/what-comes-after-physical-ai.webp");
+const articleCover = asset("images/what-comes-after-physical-ai-city.webp");
 const articleDate = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
@@ -136,7 +136,7 @@ export function PhysicalAiArticle() {
             src={articleCover}
             width={1200}
             height={800}
-            alt="A resting industrial robot beside an opening onto a vast imagined landscape."
+            alt="A person stands beside a resting robot arm, looking along a walkway toward a waterfront city."
           />
         </div>
       </header>
