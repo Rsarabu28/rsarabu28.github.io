@@ -33,6 +33,8 @@ import ProjectVisual from "./ProjectVisual";
 import ProjectDemo from "./ProjectDemo";
 import ProjectGallery from "./ProjectGallery";
 import TechnicalDiagram from "./TechnicalDiagram";
+import { PhysicalAiArticle, Writing } from "./Writing";
+import { physicalAiArticle } from "./physicalAiArticle";
 import {
   asset,
   experience,
@@ -124,6 +126,7 @@ function Header() {
             ["/", "Home"],
             ["/projects", "Projects"],
             ["/experience", "Experience"],
+            ["/writing", "Writing"],
             ["/about", "About"],
           ].map(([url, label]) => (
             <NavLink key={url} to={url} end={url === "/"}>
@@ -892,12 +895,18 @@ function NotFound() {
 }
 
 function RouteEffects() {
-  const { pathname, hash } = useLocation();
+  const { pathname, hash, key } = useLocation();
   useEffect(() => {
     // A link like /projects#in-progress should land on that section, not the top.
     const target = hash && document.getElementById(hash.slice(1));
-    if (target) target.scrollIntoView({ behavior: "instant", block: "start" });
-    else window.scrollTo({ top: 0, behavior: "instant" });
+    if (target) {
+      target.scrollIntoView({ behavior: "instant", block: "start" });
+      if (target.getAttribute("tabindex") === "-1") {
+        target.focus({ preventScroll: true });
+      }
+    } else {
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
     const project = projects.find((p) => pathname === `/projects/${p.slug}`);
     const title =
       project?.name ||
@@ -906,12 +915,14 @@ function RouteEffects() {
           "/": "Robotics & Engineering",
           "/projects": "Projects",
           "/experience": "Experience",
+          "/writing": "Writing",
+          [physicalAiArticle.path]: physicalAiArticle.title,
           "/about": "About",
         } as Record<string, string>
-      )[pathname] ||
+      )[pathname.replace(/\/+$/, "") || "/"] ||
       "Page not found";
     document.title = `${title} | Ray Sarabu`;
-  }, [pathname, hash]);
+  }, [pathname, hash, key]);
   return null;
 }
 
@@ -936,6 +947,8 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/projects" element={<Projects />} />
           <Route path="/experience" element={<Experience />} />
+          <Route path="/writing" element={<Writing />} />
+          <Route path={physicalAiArticle.path} element={<PhysicalAiArticle />} />
           <Route
             path="/current"
             element={<Navigate to="/projects" replace />}

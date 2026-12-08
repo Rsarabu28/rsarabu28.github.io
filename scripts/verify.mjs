@@ -17,6 +17,7 @@ const server = await createServer({
 try {
   const { default: App } = await server.ssrLoadModule("/src/App.tsx");
   const { projects } = await server.ssrLoadModule("/src/content.ts");
+  const { physicalAiArticle } = await server.ssrLoadModule("/src/physicalAiArticle.tsx");
   const kinematics = await server.ssrLoadModule("/src/kinematics.ts");
   const { solveArm } = kinematics;
   const routes = [
@@ -24,6 +25,8 @@ try {
     "/experience",
     "/projects",
     "/about",
+    "/writing",
+    physicalAiArticle.path,
     ...projects.map((p) => `/projects/${p.slug}`),
   ];
   for (const route of routes) {
@@ -52,6 +55,13 @@ try {
         existsSync(path.join(root, "public", target)),
         `${route}: asset exists: ${target}`,
       );
+    }
+    if (route === physicalAiArticle.path) {
+      const headingIds = [physicalAiArticle.openingId, ...physicalAiArticle.sections.map(({ id }) => id)];
+      for (const id of headingIds) {
+        assert.ok(markup.includes(`href="${route}#${id}"`), `${id}: outline link exists`);
+        assert.equal(markup.split(`id="${id}"`).length, 2, `${id}: unique heading target`);
+      }
     }
     for (const match of markup.matchAll(/href="(\/projects\/[^"#?]*)"/g)) {
       assert.ok(
