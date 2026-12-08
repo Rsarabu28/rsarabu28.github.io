@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import {
   Link,
   Navigate,
@@ -35,6 +35,7 @@ import ProjectGallery from "./ProjectGallery";
 import TechnicalDiagram from "./TechnicalDiagram";
 import { PhysicalAiArticle, Writing } from "./Writing";
 import { physicalAiArticle } from "./physicalAiArticle";
+import { SiteLink, StandaloneArticleContext } from "./siteLinks";
 import {
   asset,
   experience,
@@ -94,6 +95,7 @@ function ContactLinks({
 function Header() {
   const [open, setOpen] = useState(false);
   const location = useLocation();
+  const standaloneArticle = useContext(StandaloneArticleContext);
   useEffect(() => setOpen(false), [location.pathname]);
   useEffect(() => {
     const close = (e: KeyboardEvent) => {
@@ -105,9 +107,9 @@ function Header() {
   return (
     <header className="site-header">
       <div className="header-inner">
-        <Link to="/" className="wordmark" aria-label="Ray Sarabu home">
+        <SiteLink to="/" className="wordmark" aria-label="Ray Sarabu home">
           ray<span>.</span>
-        </Link>
+        </SiteLink>
         <button
           className="menu-button"
           aria-expanded={open}
@@ -128,7 +130,16 @@ function Header() {
             ["/experience", "Experience"],
             ["/writing", "Writing"],
             ["/about", "About"],
-          ].map(([url, label]) => (
+          ].map(([url, label]) => standaloneArticle ? (
+            <SiteLink
+              key={url}
+              to={url}
+              className={url === "/writing" ? "active" : undefined}
+              aria-current={url === "/writing" ? "location" : undefined}
+            >
+              {label}
+            </SiteLink>
+          ) : (
             <NavLink key={url} to={url} end={url === "/"}>
               {label}
             </NavLink>
@@ -151,9 +162,9 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="footer-main">
-        <Link to="/" className="wordmark">
+        <SiteLink to="/" className="wordmark">
           ray<span>.</span>
-        </Link>
+        </SiteLink>
         <p>Thanks for checking out my work!</p>
         <ContactLinks />
       </div>

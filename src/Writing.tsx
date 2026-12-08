@@ -1,8 +1,9 @@
 import { ArrowDown, ArrowLeft, ArrowUpRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { asset } from "./content";
 import { physicalAiArticle as article } from "./physicalAiArticle";
+import { SiteLink } from "./siteLinks";
 
 const articleCover = asset("images/what-comes-after-physical-ai-city.webp");
 const articleDate = new Intl.DateTimeFormat("en-US", {
@@ -34,7 +35,7 @@ export function Writing() {
       </header>
       <ul className="writing-list" aria-label="Articles">
         <li>
-          <Link className="writing-card" to={article.path}>
+          <a className="writing-card" href={asset(`${article.path.slice(1)}/`)}>
             <div className="writing-card-copy">
               <ArticleMeta />
               <h2>{article.title}</h2>
@@ -44,7 +45,7 @@ export function Writing() {
               </span>
             </div>
             <img className="writing-cover" src={articleCover} width={1200} height={800} alt="" />
-          </Link>
+          </a>
         </li>
       </ul>
     </>
@@ -58,13 +59,14 @@ function ArticleContents({
   activeId: string;
   onNavigate?: () => void;
 }) {
+  const { pathname } = useLocation();
   return (
     <nav aria-label="Article sections">
       <ul>
         {contents.map(({ id, heading }) => (
           <li key={id}>
             <Link
-              to={{ pathname: article.path, hash: `#${id}` }}
+              to={{ pathname, hash: `#${id}` }}
               aria-current={id === activeId ? "location" : undefined}
               onClick={onNavigate}
             >
@@ -123,9 +125,9 @@ export function PhysicalAiArticle() {
   return (
     <article className="writing-article" ref={articleRef}>
       <header className="article-header">
-        <Link to="/writing" className="back-link">
+        <SiteLink to="/writing" className="back-link">
           <ArrowLeft size={16} aria-hidden="true" /> All writing
-        </Link>
+        </SiteLink>
         <div className="article-heading">
           <div>
             <h1 id={article.openingId} tabIndex={-1}>{article.title}</h1>
@@ -171,11 +173,11 @@ export function PhysicalAiArticle() {
               While my background is primarily technical, I've become increasingly interested in the societal implications of the technologies we're building, especially after taking the class AI, Society, and Humanity.
               This essay reflects my current thinking, and I'm sure there are perspectives and complexities I haven't fully considered.
               I'd love to hear from people who envision this future differently.{" "}
-              <Link to="/about">Learn more!</Link>
+              <SiteLink to="/about">Learn more!</SiteLink>
             </p>
-            <Link className="back-link" to="/writing">
+            <SiteLink className="back-link" to="/writing">
               <ArrowLeft size={16} aria-hidden="true" /> All writing
-            </Link>
+            </SiteLink>
           </footer>
         </div>
       </div>

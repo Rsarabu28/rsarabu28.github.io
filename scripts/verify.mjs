@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createServer } from "vite";
@@ -18,6 +18,11 @@ try {
   const { default: App } = await server.ssrLoadModule("/src/App.tsx");
   const { projects } = await server.ssrLoadModule("/src/content.ts");
   const { physicalAiArticle } = await server.ssrLoadModule("/src/physicalAiArticle.tsx");
+  const articlePage = readFileSync(path.join(root, `${physicalAiArticle.path}/index.html`), "utf8");
+  assert.ok(articlePage.includes(`property="og:title" content="${physicalAiArticle.title}"`));
+  assert.ok(articlePage.includes(`property="og:description" content="${physicalAiArticle.hook}"`));
+  const previewImage = articlePage.match(/property="og:image" content="(https:\/\/[^" ]+)"/)?.[1];
+  assert.ok(previewImage && existsSync(path.join(root, "public", new URL(previewImage).pathname)));
   const kinematics = await server.ssrLoadModule("/src/kinematics.ts");
   const { solveArm } = kinematics;
   const routes = [
@@ -50,7 +55,7 @@ try {
     );
     for (const match of markup.matchAll(/(?:src|href|poster)="(\/[^"#?]*)"/g)) {
       const target = match[1];
-      if (routes.includes(target)) continue;
+      if (routes.includes(target) || target === `${physicalAiArticle.path}/`) continue;
       assert.ok(
         existsSync(path.join(root, "public", target)),
         `${route}: asset exists: ${target}`,
